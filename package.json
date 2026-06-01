@@ -1,0 +1,49 @@
+{
+  "name": "maintainerflow",
+  "version": "0.1.0",
+  "description": "CLI and GitHub Actions toolkit that helps open-source maintainers triage issues, review pull requests, generate release notes, and draft repository governance docs.",
+  "type": "module",
+  "bin": {
+    "maintainerflow": "dist/cli.js",
+    "mf": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "start": "tsx src/cli.ts",
+    "prepare": "npm run build"
+  },
+  "keywords": [
+    "github",
+    "maintainers",
+    "open-source",
+    "cli",
+    "triage",
+    "pull-requests",
+    "release-notes",
+    "ai"
+  ],
+  "author": "MaintainerFlow contributors",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@octokit/rest": "^21.1.1",
+    "commander": "^12.1.0",
+    "dotenv": "^16.4.7",
+    "openai": "^4.77.0",
+    "picocolors": "^1.1.1",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@types/node": "^22.10.2",
+    "eslint": "^9.17.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^4.1.8"
+  }
+}
