@@ -1,0 +1,51 @@
+name: MaintainerFlow write mode
+
+on:
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Issue number to triage and label
+        required: false
+      pr:
+        description: Pull request number to review-comment
+        required: false
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  automate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Apply issue labels and comment
+        if: inputs.issue != ''
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node dist/cli.js triage-issue \
+            --owner "${{ github.repository_owner }}" \
+            --repo "${{ github.event.repository.name }}" \
+            --issue "${{ inputs.issue }}" \
+            --apply-labels \
+            --comment \
+            --json
+      - name: Post PR review assist comment
+        if: inputs.pr != ''
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node dist/cli.js review-pr \
+            --owner "${{ github.repository_owner }}" \
+            --repo "${{ github.event.repository.name }}" \
+            --pr "${{ inputs.pr }}" \
+            --comment \
+            --json

@@ -29,7 +29,7 @@ export async function analyzeIssue(issue: IssueInput): Promise<IssueAnalysis> {
   return {
     number: issue.number,
     summary: summarizeIssue(issue.title, issue.body ?? ''),
-    labels: prioritizeLabels([...labels]),
+    labels: prioritizeLabels(Array.from(labels)),
     needsReproduction,
     questions,
     confidence: Math.min(0.95, 0.45 + labels.size * 0.15 + (needsReproduction ? 0.05 : 0.15))

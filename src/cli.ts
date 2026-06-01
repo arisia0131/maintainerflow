@@ -6,7 +6,8 @@ import { analyzeIssue } from './analyzers/issue.js';
 import { analyzePullRequest } from './analyzers/pr.js';
 import { generateReleaseNotes } from './analyzers/release.js';
 import { generateAgentsMd, improveContributingMd } from './analyzers/docs.js';
-import { GitHubClient } from './github/client.js';
+import { formatIssueTriageComment, formatPullRequestComment, GitHubClient } from './github/client.js';
+import type { IssueAnalysis, PullRequestAnalysis } from './types.js';
 
 const program = new Command();
 
@@ -20,12 +21,30 @@ program.command('triage-issue')
   .requiredOption('--owner <owner>', 'GitHub repository owner')
   .requiredOption('--repo <repo>', 'GitHub repository name')
   .requiredOption('--issue <number>', 'Issue number')
+  .option('--apply-labels', 'Create missing recommended labels and apply them to the issue')
+  .option('--comment', 'Post a MaintainerFlow issue triage comment, skipping duplicates')
   .option('--json', 'Print JSON output')
   .action(async (options) => {
     const github = new GitHubClient();
-    const issue = await github.getIssue({ owner: options.owner, repo: options.repo }, Number(options.issue));
+    const ref = { owner: options.owner, repo: options.repo };
+    const issueNumber = Number(options.issue);
+    const issue = await github.getIssue(ref, issueNumber);
     const analysis = await analyzeIssue(issue);
-    printResult(analysis, options.json);
+    const result: IssueCommandResult = { analysis, mode: { applyLabels: Boolean(options.applyLabels), comment: Boolean(options.comment) } };
+
+    if (options.applyLabels) {
+      result.appliedLabels = await github.ensureAndApplyIssueLabels(ref, issueNumber, analysis.labels);
+    } else {
+      result.dryRunLabels = analysis.labels;
+    }
+
+    if (options.comment) {
+      result.comment = await github.createIssueCommentOnce(ref, issueNumber, formatIssueTriageComment(analysis));
+    } else {
+      result.dryRunComment = formatIssueTriageComment(analysis);
+    }
+
+    printResult(result, options.json);
   });
 
 program.command('review-pr')
@@ -33,12 +52,23 @@ program.command('review-pr')
   .requiredOption('--owner <owner>', 'GitHub repository owner')
   .requiredOption('--repo <repo>', 'GitHub repository name')
   .requiredOption('--pr <number>', 'Pull request number')
+  .option('--comment', 'Post a MaintainerFlow PR conversation comment, skipping duplicates')
   .option('--json', 'Print JSON output')
   .action(async (options) => {
     const github = new GitHubClient();
-    const pr = await github.getPullRequest({ owner: options.owner, repo: options.repo }, Number(options.pr));
+    const ref = { owner: options.owner, repo: options.repo };
+    const prNumber = Number(options.pr);
+    const pr = await github.getPullRequest(ref, prNumber);
     const analysis = await analyzePullRequest(pr);
-    printResult(analysis, options.json);
+    const result: PullRequestCommandResult = { analysis, mode: { comment: Boolean(options.comment) } };
+
+    if (options.comment) {
+      result.comment = await github.createPullRequestCommentOnce(ref, prNumber, formatPullRequestComment(analysis));
+    } else {
+      result.dryRunComment = formatPullRequestComment(analysis);
+    }
+
+    printResult(result, options.json);
   });
 
 program.command('release-notes')
@@ -62,6 +92,22 @@ program.command('docs')
     if (options.contributing) console.log(improveContributingMd());
     else console.log(generateAgentsMd({ projectName: options.projectName, packageManager: 'npm' }));
   });
+
+interface IssueCommandResult {
+  analysis: IssueAnalysis;
+  mode: { applyLabels: boolean; comment: boolean };
+  dryRunLabels?: string[];
+  dryRunComment?: string;
+  appliedLabels?: string[];
+  comment?: { created: boolean; id?: number; body: string; htmlUrl?: string };
+}
+
+interface PullRequestCommandResult {
+  analysis: PullRequestAnalysis;
+  mode: { comment: boolean };
+  dryRunComment?: string;
+  comment?: { created: boolean; id?: number; body: string; htmlUrl?: string };
+}
 
 function printResult(value: unknown, asJson?: boolean): void {
   if (asJson) console.log(JSON.stringify(value, null, 2));
