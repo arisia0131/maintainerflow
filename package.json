@@ -1,7 +1,7 @@
 {
   "name": "maintainerflow",
   "version": "0.1.0",
-  "description": "CLI and GitHub Actions toolkit that helps open-source maintainers triage issues, review pull requests, generate release notes, and draft repository governance docs.",
+  "description": "Safe-by-default CLI and GitHub Actions toolkit for open-source maintainer automation.",
   "type": "module",
   "bin": {
     "maintainerflow": "dist/cli.js",
@@ -25,7 +25,7 @@
     "release-notes",
     "ai"
   ],
-  "author": "MaintainerFlow contributors",
+  "author": "CHOI JINYOUNG",
   "license": "MIT",
   "engines": {
     "node": ">=20"
@@ -45,5 +45,13 @@
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
     "vitest": "^4.1.8"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arisia0131/maintainerflow.git"
+  },
+  "bugs": {
+    "url": "https://github.com/arisia0131/maintainerflow/issues"
+  },
+  "homepage": "https://github.com/arisia0131/maintainerflow#readme"
 }

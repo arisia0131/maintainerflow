@@ -1,8 +1,12 @@
 # MaintainerFlow
 
-MaintainerFlow is a Node.js + TypeScript CLI and GitHub Actions toolkit for open-source maintainers. It automates repetitive issue triage, PR risk review, maintainer comments, and release-prep workflows.
+MaintainerFlow is a pilot-ready Node.js + TypeScript CLI and GitHub Actions toolkit for open-source maintainers. It automates repetitive issue triage, PR risk review, maintainer comments, and release-prep workflows while staying safe-by-default.
 
 > **Safe by default:** MaintainerFlow runs in **dry-run mode by default**. It reads GitHub data and prints recommended actions. It only applies labels or posts comments when maintainers explicitly opt into **write mode** with `--apply-labels` or `--comment`.
+
+## Status
+
+MaintainerFlow is **pilot-ready**: the CLI, tests, GitHub Actions examples, dry-run safety model, and explicit write-mode label/comment automation are implemented and verified against a real public GitHub repository. It is not positioned as fully production-hardened yet; the remaining roadmap is focused on GitHub App authentication, semantic duplicate detection, and line-level review comments.
 
 ## Demo: real GitHub automation
 
@@ -114,7 +118,7 @@ MaintainerFlow never hardcodes API keys.
 - `OPENAI_API_KEY`: optional key for AI-backed extensions.
 - `OPENAI_MODEL`: optional model name, default `gpt-4o-mini`.
 
-The current beta uses deterministic rules for reliable offline behavior. The `OpenAiClient` integration is included so maintainers can add AI enrichment behind the same CLI surface.
+The current pilot-ready release uses deterministic rules for reliable offline behavior. The `OpenAiClient` integration is included so maintainers can add AI enrichment behind the same CLI surface.
 
 ## Dry-run versus write mode
 

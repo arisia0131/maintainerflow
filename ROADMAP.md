@@ -1,6 +1,6 @@
 # MaintainerFlow roadmap
 
-MaintainerFlow is currently in beta: dry-run analysis, optional write-mode label application, and signed Issue/PR comments have been implemented and verified against a real public GitHub repository.
+MaintainerFlow is currently pilot-ready: dry-run analysis, optional write-mode label application, and signed Issue/PR comments have been implemented and verified against a real public GitHub repository. The next milestones focus on production hardening rather than proving the core workflow.
 
 ## Near-term roadmap
 
